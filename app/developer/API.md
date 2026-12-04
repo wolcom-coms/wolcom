@@ -1,0 +1,107 @@
+# API inventory
+Literal route declarations from current source; not a full OpenAPI contract. Inspect handlers for payloads and authorization.
+
+## app/server.mjs
+- GET /api/branding — inspect handler
+- GET /api/hq/branding — requireHq
+- POST /api/hq/branding/logo — requireHq
+- DELETE /api/hq/branding/logo — requireHq
+- POST /api/hq/branding/favicon — requireHq
+- DELETE /api/hq/branding/favicon — requireHq
+- GET /api/tenant/branding — inspect handler
+- GET /api/health — inspect handler
+- GET /api/public/event/:slug — inspect handler
+- POST /api/join/:slug — inspect handler
+- POST /api/portal/login — inspect handler
+- POST /api/portal/logout — inspect handler
+- GET /api/portal/me — inspect handler
+- POST /api/portal/password — requirePortal
+- GET /api/portal/events — requirePortal
+- POST /api/portal/events — requireCustomerAdmin
+- GET /api/portal/events/:id — requirePortal
+- PATCH /api/portal/events/:id — requireCustomerAdmin
+- POST /api/portal/events/:id/channels — requirePortal
+- DELETE /api/portal/events/:eventId/channels/:channelId — requirePortal
+- PATCH /api/portal/events/:eventId/channels/:channelId — requirePortal
+- POST /api/portal/events/:eventId/channels/reorder — requirePortal
+- GET /api/portal/organization — requirePortal
+- PATCH /api/portal/organization — requireCustomerAdmin
+- POST /api/portal/organization/number-request — requireCustomerAdmin
+- POST /api/portal/organization/number-request/:id/cancel — requireCustomerAdmin
+- GET /api/hq/organization-number-requests — requireHq
+- POST /api/hq/organization-number-requests/:id/review — requireHq
+- GET /api/portal/branding — requirePortal
+- PATCH /api/portal/branding — requireCustomerAdmin
+- POST /api/portal/branding/logo — requireCustomerAdmin
+- DELETE /api/portal/branding/logo — requireCustomerAdmin
+- GET /api/portal/domains — requirePortal
+- POST /api/portal/domains — requireCustomerAdmin
+- POST /api/portal/domains/:id/verify — requireCustomerAdmin
+- DELETE /api/portal/domains/:id — requireCustomerAdmin
+- GET /api/portal/users — requireCustomerAdmin
+- POST /api/portal/users — requireCustomerAdmin
+- PATCH /api/portal/users/:id — requireCustomerAdmin
+- POST /api/portal/users/:id/password — requireCustomerAdmin
+- POST /api/hq/login — inspect handler
+- POST /api/hq/logout — inspect handler
+- GET /api/hq/me — inspect handler
+- POST /api/hq/password — requireHq
+- GET /api/hq/users — requireHq
+- POST /api/hq/users — requireOwner
+- PATCH /api/hq/users/:id — requireHq
+- POST /api/hq/users/:id/password — requireHq
+- GET /api/hq/organizations — requireHq
+- POST /api/hq/organizations — requireHq
+- PATCH /api/hq/organizations/:id — requireHq
+- GET /api/hq/organizations/:id/users — requireHq
+- POST /api/hq/organizations/:id/users — requireHq
+- PATCH /api/hq/organizations/:orgId/users/:userId — requireHq
+- POST /api/hq/organizations/:orgId/users/:userId/password — requireHq
+- GET /api/hq/events — requireHq
+- POST /api/hq/events — requireHq
+- PATCH /api/hq/events/:id — requireHq
+- GET /api/hq/source/download — requireHq
+- GET /api/hq/updater/status — requireHq
+- POST /api/hq/update/upload — requireHq
+- GET /api/hq/update/check — requireOwner
+- POST /api/hq/update/fetch — requireOwner
+- POST /api/hq/update/install — requireHq
+- GET /api/hq/github — requireHq
+- POST /api/hq/github — requireHq
+- POST /api/hq/github/sync — requireHq
+- POST /api/hq/github/test — requireHq
+- GET /api/hq/github/history — requireHq
+- GET /api/hq/system — requireHq
+## app/backuphub.mjs
+- GET /api/hq/backuphub — requireHq
+- POST /api/hq/backuphub/pairing-info — requireHq
+- POST /api/hq/backuphub/register — requireHq
+- GET /api/hq/backuphub/status — requireHq
+- POST /api/hq/backuphub/nodes/:id/rotate — requireHq
+- POST /api/hq/backuphub/nodes/:id/revoke — requireHq
+- DELETE /api/hq/backuphub — requireHq
+- POST /api/backup/v1/cluster/nodes/provision — inspect handler
+- GET /api/backup/v1/status — inspect handler
+- GET /api/backup/v1/export — inspect handler
+## app/cloud/billing.mjs
+- GET /api/cloud/status — inspect handler
+- POST /api/cloud/register — inspect handler
+- GET /api/portal/billing/plans — requirePortal
+- POST /api/portal/billing/checkout — requirePortal
+- POST /api/cloud/signup — inspect handler
+- GET /api/cloud/signup/status — inspect handler
+- POST /api/cloud/stripe/webhook — inspect handler
+- GET /api/hq/billing/config — requireOwner
+- POST /api/hq/billing/config — requireOwner
+- POST /api/hq/billing/test — requireOwner
+- GET /api/hq/billing/plans — requireHq
+- POST /api/hq/billing/plans — requireOwner
+- GET /api/hq/billing/customers — requireHq
+- PATCH /api/hq/billing/customers/:id — requireOwner
+- PATCH /api/hq/billing/customers/:id/access — requireOwner
+- GET /api/hq/billing/payments — requireHq
+- GET /api/hq/billing/upcoming — requireHq
+- GET /api/portal/billing — requirePortal
+- POST /api/portal/billing/manage — requirePortal
+- GET /api/hq/developer — requireHq
+- GET /api/hq/update/history — requireHq

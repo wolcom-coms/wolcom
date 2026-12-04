@@ -1,0 +1,2 @@
+# Testing
+Run node --test app/test/*.test.mjs and node --check for changed JS/MJS; bash -n update.sh; verify archive checksums. On staging test HQ authentication, customer isolation, event creation, multi-channel audio, PTT release/reconnect, iOS microphone permissions, branding, update backup and failed health-check rollback. Record exact outcomes and distinguish static checks from browser and Docker integration tests. No production update during a show.

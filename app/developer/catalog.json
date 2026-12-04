@@ -1,0 +1,271 @@
+{
+  "features": [
+    {
+      "id": "HQ-001",
+      "area": "HQ",
+      "title": "Customers and accounts",
+      "description": "Manage organizations, customer numbers, account roles and event limits.",
+      "files": [
+        "app/server.mjs",
+        "app/public/hq.js"
+      ],
+      "access": "HQ",
+      "dependencies": "PostgreSQL",
+      "tests": "Tenant isolation and account lifecycle",
+      "status": "implemented"
+    },
+    {
+      "id": "HQ-002",
+      "area": "HQ",
+      "title": "Branding",
+      "description": "Global logo and favicon, separate from customer branding.",
+      "files": [
+        "app/server.mjs",
+        "app/public/branding.js"
+      ],
+      "access": "HQ",
+      "dependencies": "PostgreSQL",
+      "tests": "branding-isolation.test.mjs",
+      "status": "implemented"
+    },
+    {
+      "id": "HQ-003",
+      "area": "HQ",
+      "title": "Billing",
+      "description": "Plans, Stripe signup, subscriptions and webhook processing.",
+      "files": [
+        "app/cloud/billing.mjs"
+      ],
+      "access": "HQ / customer / signed webhook",
+      "dependencies": "Stripe; PostgreSQL",
+      "tests": "Stripe sandbox and entitlement checks",
+      "status": "implemented"
+    },
+    {
+      "id": "HQ-004",
+      "area": "HQ",
+      "title": "BackupHub",
+      "description": "Backup settings, nodes and GitHub metadata.",
+      "files": [
+        "app/backuphub.mjs",
+        "app/backuphub-github-metadata.mjs"
+      ],
+      "access": "HQ",
+      "dependencies": "PostgreSQL",
+      "tests": "backuphub-github-metadata.test.mjs; backuphub-status-integration.test.mjs",
+      "status": "implemented"
+    },
+    {
+      "id": "CTRL-001",
+      "area": "Control",
+      "title": "Events and channels",
+      "description": "Create events, manage participant PIN and channel names, order and defaults.",
+      "files": [
+        "app/server.mjs",
+        "app/public/portal.js"
+      ],
+      "access": "Portal; organization scoped",
+      "dependencies": "PostgreSQL",
+      "tests": "Create event; edit PIN; rename/reorder channels",
+      "status": "implemented"
+    },
+    {
+      "id": "CTRL-002",
+      "area": "Control",
+      "title": "Organization details",
+      "description": "Customer details and organization-number review requests.",
+      "files": [
+        "app/server.mjs",
+        "app/public/portal.js"
+      ],
+      "access": "Customer admin / HQ",
+      "dependencies": "PostgreSQL",
+      "tests": "Submit and review request; cross-tenant access",
+      "status": "implemented"
+    },
+    {
+      "id": "CTRL-003",
+      "area": "Control",
+      "title": "Custom domains",
+      "description": "Customer branding and CNAME verification; HTTPS requires proxy configuration.",
+      "files": [
+        "app/server.mjs",
+        "app/public/portal.js"
+      ],
+      "access": "Customer admin",
+      "dependencies": "DNS; Nginx Proxy Manager",
+      "tests": "DNS verification; TLS separately",
+      "status": "implemented"
+    },
+    {
+      "id": "AUDIO-001",
+      "area": "Intercom",
+      "title": "PTT and lock PTT",
+      "description": "Publish microphone audio to selected talk channels.",
+      "files": [
+        "app/public/event.js",
+        "app/server.mjs"
+      ],
+      "access": "Event participant",
+      "dependencies": "LiveKit; microphone permission",
+      "tests": "mobile-ptt-regression.test.mjs; real browser/audio test",
+      "status": "implemented"
+    },
+    {
+      "id": "AUDIO-002",
+      "area": "Intercom",
+      "title": "Listen and mixer",
+      "description": "Channel listening, individual levels and monitor controls.",
+      "files": [
+        "app/public/event.js",
+        "app/public/event.html"
+      ],
+      "access": "Event participant",
+      "dependencies": "LiveKit; browser audio",
+      "tests": "Multiple channels; mute; volume; reconnect",
+      "status": "implemented"
+    },
+    {
+      "id": "AUDIO-003",
+      "area": "Intercom",
+      "title": "Simple / Advanced",
+      "description": "Two views of the same audio session.",
+      "files": [
+        "app/public/event.js",
+        "app/public/event.html"
+      ],
+      "access": "Event participant",
+      "dependencies": "Browser storage; LiveKit",
+      "tests": "Switch modes without reconnect; mobile layout",
+      "status": "implemented"
+    },
+    {
+      "id": "AUDIO-004",
+      "area": "Intercom",
+      "title": "Channel chat and member counts",
+      "description": "Channel chat indicators and member counts in the event view.",
+      "files": [
+        "app/public/event.js",
+        "app/public/event.html"
+      ],
+      "access": "Event participant",
+      "dependencies": "LiveKit",
+      "tests": "Manual chat and member count checks",
+      "status": "implemented"
+    },
+    {
+      "id": "SYS-001",
+      "area": "System",
+      "title": "Manual updates",
+      "description": "Upload, checksum verification, backup and app rebuild.",
+      "files": [
+        "updater/server.mjs",
+        "update.sh"
+      ],
+      "access": "HQ",
+      "dependencies": "Docker; PostgreSQL",
+      "tests": "Staging install and rollback",
+      "status": "implemented"
+    },
+    {
+      "id": "SYS-002",
+      "area": "System",
+      "title": "GitHub release updates",
+      "description": "Discover and verify signed releases from configured private repository. Distribution setup pending.",
+      "files": [
+        "app/release-updates.mjs",
+        "app/server.mjs"
+      ],
+      "access": "HQ owner",
+      "dependencies": "GitHub; signing public key",
+      "tests": "release-updates.test.mjs; end-to-end pending",
+      "status": "integration pending"
+    },
+    {
+      "id": "SYS-003",
+      "area": "System",
+      "title": "Developer Center",
+      "description": "Searchable feature register, developer guides and release history.",
+      "files": [
+        "app/developer/catalog.json",
+        "app/developer.mjs",
+        "app/public/hq.js"
+      ],
+      "access": "HQ",
+      "dependencies": "Local bundled documentation",
+      "tests": "developer.test.mjs",
+      "status": "implemented"
+    },
+    {
+      "id": "SYS-004",
+      "area": "System",
+      "title": "System diagnostics",
+      "description": "Expanded service diagnostics and sanitized reports.",
+      "files": [],
+      "access": "HQ",
+      "dependencies": "Docker; service health",
+      "tests": "Not yet implemented",
+      "status": "planned"
+    },
+    {
+      "id": "INT-001",
+      "area": "Integrations",
+      "title": "Companion / Stream Deck",
+      "description": "Desktop session control with PTT release fail-safe.",
+      "files": [],
+      "access": "Paired desktop session",
+      "dependencies": "Control API; Companion",
+      "tests": "Not yet implemented",
+      "status": "planned"
+    },
+    {
+      "id": "INT-002",
+      "area": "Integrations",
+      "title": "MCP",
+      "description": "Future scoped AI integration.",
+      "files": [],
+      "access": "Not defined",
+      "dependencies": "Control API",
+      "tests": "Not yet implemented",
+      "status": "planned"
+    }
+  ],
+  "releases": [
+    {
+      "version": "0.5.10",
+      "title": "Developer Foundation",
+      "date": "2026-12-04",
+      "changes": [
+        "Developer Center and searchable feature register",
+        "Developer and AI collaboration guides",
+        "Separate release notes and local installation history"
+      ],
+      "migration": "Additive HQ update request audit table",
+      "rollback": "App/config restore on failed health check; no automatic database restore",
+      "known": "Docker installation and browser rendering not verified."
+    },
+    {
+      "version": "0.5.9",
+      "title": "GitHub Updates",
+      "date": null,
+      "changes": [
+        "Signed release discovery and download"
+      ],
+      "migration": "No new migration identified in package",
+      "rollback": "App/config rollback in update script",
+      "known": "End-to-end GitHub distribution pending."
+    },
+    {
+      "version": "0.5.8",
+      "title": "Intercom Experience",
+      "date": null,
+      "changes": [
+        "Simple and Advanced modes",
+        "Domain configuration guidance"
+      ],
+      "migration": "Not reconstructed",
+      "rollback": "Unknown",
+      "known": "Historical notes; installation dates not inferred."
+    }
+  ]
+}

@@ -70,3 +70,202 @@ body{min-height:100vh;min-height:100svh;min-height:100dvh;overflow-x:hidden}
 
 /* Wolcom 0.5.0 tenant customization */
 :root{--tenant-bg:#071018}body{background-color:var(--tenant-bg)}html[data-tenant-theme=light]{--bg:#eef3f6;--bg2:#fff;--panel:#fff;--panel2:#f5f8fa;--panel3:#e9eff3;--line:#cbd7de;--text:#14212a;--muted:#5d6d78}html[data-tenant-theme=light] body,html[data-tenant-theme=light] .landing,html[data-tenant-theme=light] .console{background:linear-gradient(180deg,#f7fafb,#e8eef2);color:var(--text)}html[data-tenant-theme=light] .card,html[data-tenant-theme=light] .channel-row{background:#fff;box-shadow:0 12px 34px #17313e18}html[data-tenant-theme=light] .topbar,html[data-tenant-theme=light] .sidebar,html[data-tenant-theme=light] .console-side,html[data-tenant-theme=light] .console-right{background:#f7fafbee;color:var(--text)}html[data-tenant-theme=light] .input{background:#fff;color:#14212a}.tenant-brand-wrap{display:flex;align-items:center;gap:10px}.tenant-brand-wrap .powered-by{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.channel-admin-row{display:grid;grid-template-columns:minmax(180px,1fr) 90px auto auto;gap:8px}@media(max-width:760px){.channel-admin-row{grid-template-columns:1fr 74px}.channel-admin-row .btn{width:100%}}
+
+/* 0.5.1 color controls */
+.color-picker{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.color-picker input[type=color]{appearance:none;-webkit-appearance:none;cursor:pointer;width:82px;height:58px;padding:4px;border:2px solid var(--line);border-radius:12px;background:var(--panel);flex-shrink:0}.color-picker input[type=color]::-webkit-color-swatch-wrapper{padding:0}.color-picker input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}.color-picker input[type=color]::-moz-color-swatch{border:0;border-radius:7px}.color-swatches{display:flex;gap:8px;flex-wrap:wrap}.color-swatch{width:35px;height:35px;border:2px solid #8b9aa5;border-radius:10px;cursor:pointer;box-shadow:0 1px 3px #0003}.color-swatch:hover,.color-swatch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.color-code{font-family:monospace;font-size:13px;margin-left:8px;opacity:.8}.brand-color-preview{--preview-accent:#ff8400;--preview-bg:#071018;padding:20px;background:var(--preview-bg);color:#fff;border-radius:14px;border:1px solid #8c9ca5;min-height:120px}.brand-color-preview .preview-ptt{background:var(--preview-accent);color:#fff;font-weight:800;border-radius:10px;padding:12px 16px}.brand-color-preview .row{margin-top:18px}.form-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}.form-grid textarea{min-height:84px}html[data-tenant-theme=light] .color-picker{background:#f3f7f9}html[data-tenant-theme=light] .brand-color-preview{color:#fff}
+
+/* Wolcom 0.5.4: customer light theme contrast and brand layout */
+html[data-tenant-theme="light"] .topbar,html[data-tenant-theme="light"] .sidebar{color:#14212a}
+html[data-tenant-theme="light"] .topbar .pill,html[data-tenant-theme="light"] .topbar .brand-sub,html[data-tenant-theme="light"] .sidebar .nav-label{color:#526775}
+html[data-tenant-theme="light"] .sidebar .nav-link{color:#344955}
+html[data-tenant-theme="light"] .sidebar .nav-link.active{color:#fff;background:#13232e;border-left-color:var(--accent)}
+html[data-tenant-theme="light"] .sidebar .nav-link:not(.active):hover{background:#e2ebef;color:#14212a}
+html[data-tenant-theme="light"] .topbar .btn.secondary{color:#fff}
+html[data-tenant-theme="light"] .muted{color:#566a77}
+.topbar .tenant-brand-wrap .brand-logo{max-width:210px;max-height:58px;object-fit:contain}
+.topbar .tenant-brand-wrap .powered-by{font-size:9px;letter-spacing:.1em}
+.topbar a.brand:has(>img.brand-logo) .brand-logo{max-width:210px;max-height:54px;object-fit:contain}
+
+/* 0.5.5 – customer Control contrast, responsive header and compact branding */
+html[data-tenant-theme="light"] .topbar .top-status,
+html[data-tenant-theme="light"] .topbar .top-status strong,
+html[data-tenant-theme="light"] .topbar .status-block,
+html[data-tenant-theme="light"] .topbar .status-block strong {color:#243743}
+html[data-tenant-theme="light"] .btn.secondary {background:#e8eef1;color:#152630;border-color:#b8c9d3}
+html[data-tenant-theme="light"] .btn.secondary:hover {background:#d9e4e9}
+html[data-tenant-theme="light"] .btn.outline {color:#1b3540}
+html[data-tenant-theme="light"] .btn.danger {color:#9d2535}
+html[data-tenant-theme="light"] .sidebar {border-right:1px solid #c4d2db}
+html[data-tenant-theme="light"] .input {background:#fff;color:#14212a}
+html[data-tenant-theme="light"] .topbar .btn.secondary {background:#e8eef1;color:#14212a}
+html[data-tenant-theme="light"] .brand-color-preview {color:#14212a}
+.topbar {min-width:0}
+.topbar .brand {min-width:0;flex-shrink:1}
+.topbar .tenant-brand-wrap {min-width:0;gap:12px}
+.topbar .tenant-brand-wrap .brand-logo {width:auto;height:auto;max-width:175px;max-height:43px;object-fit:contain}
+.topbar .top-status {min-width:0}
+.topbar .status-block {overflow-wrap:anywhere}
+.color-picker {padding:8px 10px;gap:10px}
+.color-picker input[type=color] {width:56px;height:44px}
+.color-swatch {width:32px;height:32px}
+@media(max-width:850px){
+ .topbar .tenant-brand-wrap .brand-logo {max-width:140px;max-height:36px}
+ .topbar .tenant-brand-wrap .powered-by {display:none}
+ .topbar .top-status .status-block {display:none}
+}
+
+html[data-tenant-theme] .btn:not(.secondary):not(.outline):not(.danger){color:var(--accent-ink,#101820)}
+
+
+/* Wolcom 0.5.6: unified tenant theme on Control and event/beltpack.
+   Only pages with a tenant theme attribute are affected; HQ stays independent. */
+html[data-tenant-theme="light"] {
+  --tenant-surface:#ffffff;
+  --tenant-surface-alt:#f1f5f6;
+  --tenant-border:#cbd7de;
+  --tenant-ink:#14232c;
+  --tenant-ink-muted:#536773;
+}
+html[data-tenant-theme="light"] .console,
+html[data-tenant-theme="light"] .console-main {
+  background:linear-gradient(180deg,#f7fafb,#e8eef2);
+  color:var(--tenant-ink);
+}
+html[data-tenant-theme="light"] .console-side,
+html[data-tenant-theme="light"] .console-right {
+  background:#f6f9fa;
+  border-color:var(--tenant-border);
+  color:var(--tenant-ink);
+}
+html[data-tenant-theme="light"] .channel-row,
+html[data-tenant-theme="light"] .detail-card,
+html[data-tenant-theme="light"] .control-row,
+html[data-tenant-theme="light"] .pan-control,
+html[data-tenant-theme="light"] .channel-chat-messages,
+html[data-tenant-theme="light"] .chat-message,
+html[data-tenant-theme="light"] .event-nav-item {
+  background:var(--tenant-surface);
+  color:var(--tenant-ink);
+  border-color:var(--tenant-border);
+}
+html[data-tenant-theme="light"] .channel-icon,
+html[data-tenant-theme="light"] .chip {
+  background:#e7eff2;
+  color:var(--accent);
+  border-color:var(--tenant-border);
+}
+html[data-tenant-theme="light"] .channel-name,
+html[data-tenant-theme="light"] .detail-title,
+html[data-tenant-theme="light"] .control-row strong,
+html[data-tenant-theme="light"] .channel-head {
+  color:var(--tenant-ink);
+}
+html[data-tenant-theme="light"] .channel-sub,
+html[data-tenant-theme="light"] .member-count,
+html[data-tenant-theme="light"] .pan-labels,
+html[data-tenant-theme="light"] .chat-meta {
+  color:var(--tenant-ink-muted);
+}
+html[data-tenant-theme="light"] .channel-btn,
+html[data-tenant-theme="light"] .ptt-lock-switch,
+html[data-tenant-theme="light"] .local-mic-readout {
+  background:#eaf0f3;
+  color:var(--tenant-ink);
+  border-color:#b7c9d2;
+}
+html[data-tenant-theme="light"] .channel-btn.listen.on {
+  color:var(--accent);
+  border-color:var(--accent);
+}
+html[data-tenant-theme] .channel-btn.talk.on {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-ink,#fff);
+  box-shadow:none;
+}
+html[data-tenant-theme="light"] .meter i {background:#cbd7dd}
+html[data-tenant-theme="light"] .bottom-console {
+  background:#e7edf1f5;
+  border-color:var(--tenant-border);
+  color:var(--tenant-ink);
+}
+html[data-tenant-theme="light"] .bottom-console .bottom-stat,
+html[data-tenant-theme="light"] .bottom-console .bottom-stat b,
+html[data-tenant-theme="light"] .bottom-console .mix-chips {color:var(--tenant-ink)}
+html[data-tenant-theme] .ptt {
+  box-shadow:0 0 0 2px var(--accent),0 0 22px #0003;
+}
+html[data-tenant-theme] .ptt.active {
+  background:var(--accent);
+  color:var(--accent-ink,#fff);
+}
+html[data-tenant-theme] .ptt.locked {
+  box-shadow:0 0 0 3px var(--accent),0 0 22px #0004;
+}
+html[data-tenant-theme] .ptt-lock-switch.active {
+  border-color:var(--accent);
+  box-shadow:none;
+}
+html[data-tenant-theme] .ptt-lock-switch.active .switch-track {
+  background:var(--accent);
+  border-color:var(--accent);
+}
+html[data-tenant-theme] .ptt-lock-switch.active .switch-state {
+  color:var(--accent);
+}
+html[data-tenant-theme="light"] .detail-close {color:#536773}
+html[data-tenant-theme="light"] .detail-close:hover {color:#14232c;background:#e5edf1}
+html[data-tenant-theme="light"] .modal-card {
+  background:#fff;
+  color:var(--tenant-ink);
+  border-color:var(--tenant-border);
+}
+html[data-tenant-theme="light"] .modal-card .channel-admin-row {
+  background:#f3f7f8 !important;
+  border-color:var(--tenant-border) !important;
+}
+html[data-tenant-theme="light"] .modal-card .btn.secondary {
+  background:#e7edf1;
+  color:#14232c;
+  border-color:#b9cad4;
+}
+html[data-tenant-theme="light"] .modal-card .btn.outline {
+  color:var(--accent);
+  border-color:var(--accent);
+  background:transparent;
+}
+html[data-tenant-theme="light"] .modal-card .btn.danger {
+  color:#a52a38;
+  border-color:#b63a4b;
+  background:#fff4f4;
+}
+html[data-tenant-theme="light"] .modal-card .btn.danger:hover {background:#fbe4e6}
+html[data-tenant-theme] .btn:not(.secondary):not(.outline):not(.danger) {
+  background:var(--accent);
+  color:var(--accent-ink,#fff);
+}
+
+/* 0.5.7 media error, distinct from general startup failures */
+.media-error[hidden]{display:none!important}
+.media-error{position:fixed;z-index:2000;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;max-width:700px;margin:0 auto;padding:14px 18px;border-radius:12px;background:#431a22;color:#fff;border:1px solid #bb6877;box-shadow:0 8px 28px #0006;font-size:14px}
+
+/* 0.5.8: presentation modes. No duplicate audio path. */
+.view-mode-switch{display:flex;gap:3px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px;flex-shrink:0;background:var(--panel2)}
+.view-mode-switch button{cursor:pointer;border:0;border-radius:999px;padding:7px 12px;font:700 11px inherit;background:transparent;color:var(--text)}
+.view-mode-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#101820)}
+html[data-interface-mode="simple"] .console-side,html[data-interface-mode="simple"] .console-right,html[data-interface-mode="simple"] .top-status,html[data-interface-mode="simple"] .channel-row .meter,html[data-interface-mode="simple"] .channel-row .volume-wrap,html[data-interface-mode="simple"] .channel-row .channel-menu,html[data-interface-mode="simple"] .local-mic-readout,html[data-interface-mode="simple"] .bottom-console>div:first-child,html[data-interface-mode="simple"] .bottom-stat,html[data-interface-mode="simple"] .mobile-tabs{display:none!important}
+html[data-interface-mode="simple"] .console-grid{display:block!important;grid-template-columns:1fr!important}
+html[data-interface-mode="simple"] .console-main{max-width:760px;margin:0 auto;padding-bottom:225px}
+html[data-interface-mode="simple"] .channel-row{grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:17px;border-radius:16px}
+html[data-interface-mode="simple"] .channel-row .channel-actions{display:flex;flex-wrap:wrap;gap:7px}
+html[data-interface-mode="simple"] .channel-row .channel-btn{min-height:42px}
+html[data-interface-mode="simple"] .bottom-console{display:flex!important;align-items:center;justify-content:center;bottom:0;height:190px;min-height:190px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+html[data-interface-mode="simple"] .ptt-wrap{height:auto;min-height:0}
+html[data-interface-mode="simple"] .ptt-controls{max-height:none}
+html[data-interface-mode="simple"] .ptt{width:112px;height:112px;min-width:112px;min-height:112px}
+html[data-interface-mode="simple"] .ptt-lock-switch{display:none}
+html[data-interface-mode="simple"] .channel-row .channel-sub{display:none}
+html[data-interface-mode="simple"] .channel-row.active-talk{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+@media(max-width:760px){.view-mode-switch{margin-left:auto}.view-mode-switch button{padding:7px 9px;font-size:11px}html[data-interface-mode="simple"] .console-main{padding:16px 12px 210px}html[data-interface-mode="simple"] .channel-row{grid-template-columns:minmax(0,1fr);padding:14px}html[data-interface-mode="simple"] .channel-actions{justify-content:flex-start}html[data-interface-mode="simple"] .topbar .tenant-brand-wrap .brand-logo{max-width:115px;max-height:36px}html[data-interface-mode="simple"] .topbar #identity{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px}html[data-interface-mode="simple"] .topbar .brand-sub{display:none}}
+
+.dev-panel{padding:18px;margin-top:18px}.dev-controls{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.dev-controls label{flex:1 1 200px;min-width:0}.dev-controls .input,#devGuide{display:block;width:100%;margin-top:6px}.dev-group{margin:22px 0 8px}.dev-feature{border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);padding:12px 0}.dev-feature summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.dev-feature summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}.dev-feature dl{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr);gap:8px;font-size:.9rem}.dev-feature dd{margin:0;overflow-wrap:anywhere}.dev-feature dt{font-weight:600}.dev-guide{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;max-width:75ch}.dev-history{padding:9px 0;border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent);overflow-wrap:anywhere}.dev-history span{display:block;font-size:.85rem}

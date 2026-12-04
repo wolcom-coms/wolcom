@@ -1,0 +1,2 @@
+# Collaboration
+Start from the current installed version and private repository; reconcile differences before changes. Create a branch, document scope and acceptance criteria, add tests, inspect diff and request review. Keep a handoff note with base commit, modified files, tests, blockers and next steps. Never force-push or overwrite another agent's changes. Use manual release packaging and signing, no Actions. Verify public export excludes commercial code and secrets.

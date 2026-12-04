@@ -1,3 +1,5 @@
+import {developerCatalog,localHistory} from './developer.mjs';
+import { githubRelease } from './release-updates.mjs';
 import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -18,6 +20,7 @@ const adminUser = process.env.WOLCOM_ADMIN_USER || 'admin';
 const adminPassword = process.env.WOLCOM_ADMIN_PASSWORD || '';
 const sessionSecret = process.env.WOLCOM_SESSION_SECRET || process.env.LIVEKIT_API_SECRET || 'change-me';
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', e=>console.error('PostgreSQL idle connection error:',e));
 const updaterUrl=process.env.WOLCOM_UPDATER_URL||'http://updater:8096';
 const updaterToken=process.env.WOLCOM_UPDATER_TOKEN||'';
 let cloudHooks={canCreateEvent:async()=>({ok:true})};
@@ -109,6 +112,7 @@ async function createEvent(orgId,body,{bypassBilling=false}={}){
 }
 
 async function initDb(){
+  await pool.query(`CREATE TABLE IF NOT EXISTS hq_update_requests (id uuid PRIMARY KEY, version text NOT NULL, actor text NOT NULL, requested_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL)`);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS organizations (
       id uuid PRIMARY KEY,
@@ -204,6 +208,14 @@ async function initDb(){
     const n=(await pool.query(`SELECT 'WOL-' || nextval('wolcom_customer_number_seq') AS customer_number`)).rows[0].customer_number;
     await pool.query(`UPDATE organizations SET customer_number=$1 WHERE id=$2`,[n,customer.id]);
   }
+  await pool.query(`CREATE TABLE IF NOT EXISTS organization_number_requests (
+    id uuid PRIMARY KEY, organization_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    requested_by uuid NOT NULL REFERENCES users(id), old_number text, new_number text NOT NULL,
+    status text NOT NULL DEFAULT 'pending', requested_at timestamptz NOT NULL DEFAULT now(),
+    reviewed_by uuid, reviewed_at timestamptz, review_note text,
+    CHECK (status IN ('pending','approved','rejected','cancelled'))
+  )`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS one_pending_org_number_request ON organization_number_requests(organization_id) WHERE status='pending'`);
   await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS organizations_customer_number_uq ON organizations(customer_number) WHERE customer_number IS NOT NULL`);
   let ir=await pool.query(`SELECT id FROM organizations WHERE slug='wolcom'`);
   let internalId=ir.rows[0]?.id;
@@ -314,10 +326,15 @@ app.get('/api/portal/events/:id',requirePortal,async (req,res)=>{
   const er=await pool.query('SELECT id,name,slug,active,created_at FROM events WHERE id=$1 AND organization_id=$2',[req.params.id,req.portalUser.organization_id]); if(!er.rows[0])return res.status(404).json({error:'Not found'});
   const cr=await pool.query('SELECT id,name,position,icon,accent_color,description,active,default_listen,default_talk,default_pan FROM channels WHERE event_id=$1 ORDER BY position,name',[req.params.id]);res.json({...er.rows[0],channels:cr.rows})
 });
-app.patch('/api/portal/events/:id',requirePortal,async (req,res)=>{
+app.patch('/api/portal/events/:id',requireCustomerAdmin,async (req,res)=>{
   const f=await pool.query('SELECT id FROM events WHERE id=$1 AND organization_id=$2',[req.params.id,req.portalUser.organization_id]);if(!f.rows[0])return res.status(404).json({error:'Not found'});
   if(typeof req.body.active==='boolean')await pool.query('UPDATE events SET active=$1 WHERE id=$2',[req.body.active,req.params.id]);
-  if(String(req.body.pin||'').trim().length>=4)await pool.query('UPDATE events SET pin_hash=$1 WHERE id=$2',[hashSecret(String(req.body.pin).trim()),req.params.id]);res.json({ok:true})
+  if(Object.hasOwn(req.body,'pin')){
+    const pin=String(req.body.pin||'').trim();
+    if(!/^\\d{4,12}$/.test(pin))return res.status(400).json({error:'Participant PIN must be 4–12 digits'});
+    await pool.query('UPDATE events SET pin_hash=$1 WHERE id=$2',[hashSecret(pin),req.params.id]);
+  }
+  res.json({ok:true})
 });
 app.post('/api/portal/events/:id/channels',requirePortal,async (req,res)=>{
   const f=await pool.query('SELECT id FROM events WHERE id=$1 AND organization_id=$2',[req.params.id,req.portalUser.organization_id]);if(!f.rows[0])return res.status(404).json({error:'Not found'});
@@ -335,6 +352,65 @@ app.patch('/api/portal/events/:eventId/channels/:channelId',requirePortal,async(
   if(!fields.length)return res.json({ok:true});vals.push(req.params.channelId,req.params.eventId);await pool.query(`UPDATE channels SET ${fields.join(',')} WHERE id=$${vals.length-1} AND event_id=$${vals.length}`,vals);res.json({ok:true});
 });
 app.post('/api/portal/events/:eventId/channels/reorder',requirePortal,async(req,res)=>{const own=(await pool.query('SELECT id FROM events WHERE id=$1 AND organization_id=$2',[req.params.eventId,req.portalUser.organization_id])).rows[0];if(!own)return res.status(404).json({error:'Not found'});const ids=Array.isArray(req.body.channel_ids)?req.body.channel_ids.slice(0,64):[];for(let i=0;i<ids.length;i++)await pool.query('UPDATE channels SET position=$1 WHERE id=$2 AND event_id=$3',[i,ids[i],req.params.eventId]);res.json({ok:true})});
+
+
+const orgProfileFields=['name','contact_name','contact_email','contact_phone','billing_email','billing_address'];
+app.get('/api/portal/organization',requirePortal,async(req,res)=>{
+  const o=(await pool.query(`SELECT id,name,customer_number,organization_number,contact_name,contact_email,contact_phone,billing_email,billing_address FROM organizations WHERE id=$1`,[req.portalUser.organization_id])).rows[0];
+  const requests=(await pool.query(`SELECT id,old_number,new_number,status,requested_at,reviewed_at,review_note FROM organization_number_requests WHERE organization_id=$1 ORDER BY requested_at DESC LIMIT 15`,[req.portalUser.organization_id])).rows;
+  res.json({organization:o,number_requests:requests});
+});
+app.patch('/api/portal/organization',requireCustomerAdmin,async(req,res)=>{
+  const fields=[],values=[];
+  for(const k of orgProfileFields)if(Object.hasOwn(req.body,k)){
+    const v=String(req.body[k]??'').trim().slice(0,k==='billing_address'?500:120);
+    if(k==='name'&&!v)return res.status(400).json({error:'Organization name is required'});
+    if(k.includes('email')&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return res.status(400).json({error:'Invalid email address'});
+    values.push(v);fields.push(`${k}=$${values.length}`);
+  }
+  if(Object.hasOwn(req.body,'organization_number'))return res.status(400).json({error:'Use the organization number approval request'});
+  if(!fields.length)return res.json({ok:true});
+  values.push(req.portalUser.organization_id);
+  await pool.query(`UPDATE organizations SET ${fields.join(',')} WHERE id=$${values.length}`,values);
+  res.json({ok:true});
+});
+app.post('/api/portal/organization/number-request',requireCustomerAdmin,async(req,res)=>{
+  const n=String(req.body.organization_number||'').trim().slice(0,40);
+  if(!/^[a-zA-Z0-9 -]{5,40}$/.test(n))return res.status(400).json({error:'Invalid organization number'});
+  const current=(await pool.query('SELECT organization_number FROM organizations WHERE id=$1',[req.portalUser.organization_id])).rows[0];
+  if(!current)return res.status(404).json({error:'Organization not found'});
+  if(n===String(current.organization_number||''))return res.status(400).json({error:'This is already your organization number'});
+  try{
+    const id=crypto.randomUUID();
+    await pool.query(`INSERT INTO organization_number_requests(id,organization_id,requested_by,old_number,new_number) VALUES($1,$2,$3,$4,$5)`,[id,req.portalUser.organization_id,req.portalUser.id,current.organization_number,n]);
+    res.status(201).json({ok:true,id,status:'pending'});
+  }catch(e){if(e.code==='23505')return res.status(409).json({error:'A request is already pending'});throw e}
+});
+app.post('/api/portal/organization/number-request/:id/cancel',requireCustomerAdmin,async(req,res)=>{
+  const r=await pool.query(`UPDATE organization_number_requests SET status='cancelled',reviewed_at=now() WHERE id=$1 AND organization_id=$2 AND status='pending'`,[req.params.id,req.portalUser.organization_id]);
+  res.status(r.rowCount?200:404).json(r.rowCount?{ok:true}:{error:'Pending request not found'});
+});
+app.get('/api/hq/organization-number-requests',requireHq,async(req,res)=>{
+  const {rows}=await pool.query(`SELECT r.*,o.name organization_name,o.customer_number,u.name requester_name FROM organization_number_requests r JOIN organizations o ON o.id=r.organization_id JOIN users u ON u.id=r.requested_by ORDER BY (r.status='pending') DESC,r.requested_at DESC LIMIT 200`);
+  res.json(rows);
+});
+app.post('/api/hq/organization-number-requests/:id/review',requireHq,async(req,res)=>{
+  const decision=String(req.body.decision||'');
+  if(!['approved','rejected'].includes(decision))return res.status(400).json({error:'Invalid decision'});
+  const note=String(req.body.note||'').trim().slice(0,500);
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    const r=(await client.query(`SELECT * FROM organization_number_requests WHERE id=$1 FOR UPDATE`,[req.params.id])).rows[0];
+    if(!r||r.status!=='pending'){await client.query('ROLLBACK');return res.status(409).json({error:'Request is no longer pending'})}
+    if(decision==='approved'){
+      const changed=await client.query(`UPDATE organizations SET organization_number=$1 WHERE id=$2 AND organization_number IS NOT DISTINCT FROM $3`,[r.new_number,r.organization_id,r.old_number]);
+      if(!changed.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'Organization number has changed since request'})}
+    }
+    await client.query(`UPDATE organization_number_requests SET status=$1,reviewed_by=$2,reviewed_at=now(),review_note=$3 WHERE id=$4`,[decision,req.hqUser?.id||null,note,r.id]);
+    await client.query('COMMIT');res.json({ok:true,status:decision});
+  }catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}
+});
 
 app.get('/api/portal/branding',requirePortal,async(req,res)=>res.json(await tenantBranding(req.portalUser.organization_id)));
 app.patch('/api/portal/branding',requireCustomerAdmin,async(req,res)=>{const theme=['dark','light'].includes(String(req.body.theme))?String(req.body.theme):'dark';const accent=validHexColor(req.body.accent_color)?String(req.body.accent_color):'#ff8400';const bg=validHexColor(req.body.background_color)?String(req.body.background_color):null;await pool.query(`INSERT INTO organization_branding(organization_id,theme,accent_color,background_color,show_powered_by,updated_at) VALUES($1,$2,$3,$4,true,now()) ON CONFLICT(organization_id) DO UPDATE SET theme=EXCLUDED.theme,accent_color=EXCLUDED.accent_color,background_color=EXCLUDED.background_color,show_powered_by=true,updated_at=now()`,[req.portalUser.organization_id,theme,accent,bg]);res.json(await tenantBranding(req.portalUser.organization_id))});
@@ -442,9 +518,15 @@ app.post('/api/hq/events',requireHq,async (req,res)=>{try{const org=String(req.b
 app.patch('/api/hq/events/:id',requireHq,async (req,res)=>{if(typeof req.body.active==='boolean')await pool.query('UPDATE events SET active=$1 WHERE id=$2',[req.body.active,req.params.id]);if(String(req.body.pin||'').trim().length>=4)await pool.query('UPDATE events SET pin_hash=$1 WHERE id=$2',[hashSecret(String(req.body.pin).trim()),req.params.id]);if(Object.hasOwn(req.body,'organization_id')){const oid=String(req.body.organization_id||'');const org=(await pool.query('SELECT id FROM organizations WHERE id=$1',[oid])).rows[0];if(!org)return res.status(400).json({error:'Ogiltig kund/organisation'});await pool.query('UPDATE events SET organization_id=$1 WHERE id=$2',[oid,req.params.id])}res.json({ok:true})});
 
 async function updaterFetch(route,options={}){const r=await fetch(updaterUrl+route,{...options,headers:{'x-wolcom-updater-token':updaterToken,...(options.headers||{})}});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Updater request failed');e.status=r.status;throw e}return j}
+app.get('/api/hq/source/download',requireHq,async(req,res)=>{try{const r=await fetch(updaterUrl+'/api/source/download',{headers:{'x-wolcom-updater-token':updaterToken}});if(!r.ok)return res.status(r.status).json({error:'Source export unavailable'});res.setHeader('Content-Type','application/gzip');res.setHeader('Content-Disposition',r.headers.get('content-disposition')||'attachment; filename="wolcom-source.tar.gz"');res.setHeader('Cache-Control','no-store');const {Readable}=await import('node:stream');const {pipeline}=await import('node:stream/promises');await pipeline(Readable.fromWeb(r.body),res)}catch(e){if(!res.headersSent)res.status(503).json({error:'Source export failed'});else res.destroy(e)}});
 app.get('/api/hq/updater/status',requireHq,async(_q,r)=>{try{r.json(await updaterFetch('/api/status'))}catch(e){r.status(503).json({error:e.message})}});
 app.post('/api/hq/update/upload',requireHq,async(req,res)=>{try{const j=await updaterFetch('/api/upload',{method:'POST',body:req.body,headers:{'content-type':'application/gzip','x-update-filename':req.get('x-update-filename')||'wolcom-update.tar.gz'}});res.json(j)}catch(e){res.status(e.status||500).json({error:e.message})}});
-app.post('/api/hq/update/install',requireHq,async(_q,r)=>{try{r.json(await updaterFetch('/api/install',{method:'POST'}))}catch(e){r.status(e.status||500).json({error:e.message})}});
+app.get('/api/hq/update/check',requireOwner,async(_req,res)=>{try{res.json(await githubRelease(version))}catch(e){res.status(400).json({error:e.message})}});
+let releaseBusy=false;
+app.post('/api/hq/update/fetch',requireOwner,async(req,res)=>{if(releaseBusy)return res.status(409).json({error:'Release download already running'});releaseBusy=true;try{const status=await updaterFetch('/api/status');if(['installing','starting'].includes(status.status))throw Error('Installation in progress');const rel=await githubRelease(version,true,req.body.version);const j=await updaterFetch('/api/upload',{method:'POST',body:rel.buf,headers:{'content-type':'application/gzip','x-update-filename':rel.name}});if(j.sha256!==rel.sha256||j.manifest?.version!==rel.version)throw Error('Updater verification mismatch');res.json(j)}catch(e){res.status(400).json({error:e.message})}finally{releaseBusy=false}});
+app.post('/api/hq/update/install',requireHq,async(req,r)=>{let id;try{const s=await updaterFetch('/api/status');if(s.status!=='verified'||!s.manifest?.version)return r.status(409).json({error:'No verified update ready'});id=crypto.randomUUID();await pool.query('INSERT INTO hq_update_requests(id,version,actor,status) VALUES($1,$2,$3,$4)',[id,s.manifest.version,String(req.hqUser.username||req.hqUser.name||'HQ'),'requested']);const result=await updaterFetch('/api/install',{method:'POST'});await pool.query('UPDATE hq_update_requests SET status=$1 WHERE id=$2',['accepted',id]);r.json(result)}catch(e){if(id)await pool.query('UPDATE hq_update_requests SET status=$1 WHERE id=$2',['unconfirmed',id]).catch(()=>{});r.status(e.status||500).json({error:e.message})}});
+app.get('/api/hq/developer',requireHq,async(_req,res)=>{res.set('Cache-Control','no-store');res.json(await developerCatalog())});
+app.get('/api/hq/update/history',requireHq,async(_req,res)=>{res.set('Cache-Control','no-store');const [history,requests,catalog]=await Promise.all([localHistory(),pool.query('SELECT version,actor,requested_at,status FROM hq_update_requests ORDER BY requested_at DESC'),developerCatalog()]);res.json({installed:version,history,requests:requests.rows,releases:catalog.releases})});
 app.get('/api/hq/github',requireHq,async(_q,r)=>{try{const [open_source,cloud]=await Promise.all([updaterFetch('/api/config/github?target=open_source'),updaterFetch('/api/config/github?target=cloud')]);r.json({open_source,cloud})}catch(e){r.status(503).json({error:e.message})}});
 app.post('/api/hq/github',requireHq,async(req,res)=>{try{res.json(await updaterFetch('/api/config/github',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(req.body)}))}catch(e){res.status(e.status||500).json({error:e.message})}});
 app.post('/api/hq/github/sync',requireHq,async(req,r)=>{try{r.json(await updaterFetch('/api/github/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:req.body?.target||'cloud'})}))}catch(e){r.status(e.status||500).json({error:e.message})}});

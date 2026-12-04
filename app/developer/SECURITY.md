@@ -1,0 +1,2 @@
+# Security
+Use existing requireHq, requireOwner, requirePortal and tenant ownership checks; do not assume authentication implies authorization. Keep tokens and private keys outside source. Do not use the legacy HQ GitHub sync until its full-tree copy behavior has been reviewed and replaced by an explicit allowlist. Manual upload is privileged and its checksums alone do not authenticate a publisher. Signed GitHub release setup remains pending. Domain DNS verification is not TLS provisioning. Never log credentials, PINs, session tokens or raw customer records.
